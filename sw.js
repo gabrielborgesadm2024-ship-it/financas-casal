@@ -1,5 +1,5 @@
 /* guarda o app no aparelho para abrir sem internet */
-const C = 'financas-1', BASE = ['./', 'index.html', 'config.js', 'nuvem.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const C = 'financas-2', BASE = ['./', 'index.html', 'config.js', 'nuvem.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', ...['base', 'acesa', 'frajola1', 'frajola2', 'frajola3', 'siames1', 'siames2', 'siames3'].map(n => 'img/' + n + '.png')];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
