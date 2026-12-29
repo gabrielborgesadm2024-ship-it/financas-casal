@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Troque pelos dois e-mails, em letras minúsculas, no console do Firebase.
+    // Não salve os e-mails reais neste arquivo se o repositório for público.
+    function doCasal() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['EMAIL_1', 'EMAIL_2'];
+    }
+    match /casal/{doc} {
+      allow read, write: if doCasal();
+    }
+  }
+}
