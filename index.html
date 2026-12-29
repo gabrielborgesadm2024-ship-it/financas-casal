@@ -66,9 +66,15 @@ nav button{border:0;border-radius:0;padding:10px 2px;display:grid;justify-items:
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 <div class="top sea"><header><h1>Nossas finanças</h1><span class="soft" id="sync" role="status">Conectando…</span><button id="play" aria-label="Repetir animação"><svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.500-6.500a1 1 0 0 0 0-1.800L9.500 4.600A1 1 0 0 0 8 5.500z"/></svg></button></header></div>
+<div id="aviso" hidden><div><span>Dados fictícios, só para conhecer. Zerem para começar com os de vocês.</span><button id="zerar2">Zerar</button></div></div>
 <div id="note" hidden><div><span id="noteT"></span><button id="noteB"></button></div></div>
 <main id="app"><section class="sea"><div><p>Carregando os dados…</p></div></section></main>
-<footer id="conta" hidden><span></span><button id="sair">Sair da conta</button></footer>
+<footer id="conta" hidden><span></span><span class="row"><button id="zerar">Zerar tudo</button><button id="sair">Sair da conta</button></span></footer>
+<style>
+#aviso{background:#f4ead0;color:#0f2547}#aviso div{max-width:760px;margin:auto;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+#pz{border:0;border-radius:24px;padding:24px;width:min(360px,calc(100vw - 40px));color:#0f2547;background:#fff;box-shadow:0 20px 60px #0008}#pz::backdrop{background:#011642cc}#pz p{margin:10px 0 18px}#pz .row{flex-wrap:nowrap}#pz button{flex:1}
+</style>
+<dialog id="pz" aria-labelledby="pzt"><h2 id="pzt">Zerar tudo mesmo?</h2><p>Todos os meses, gastos e metas serão apagados. Não dá para desfazer.</p><div class="row"><button id="pzn" autofocus>Cancelar</button><button id="pzs" class="go">Sim, zerar</button></div></dialog>
 <nav aria-label="Principal"><div>
 <button data-tab="inicio"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Início</button>
 <button data-tab="lancar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Lançar</button>
@@ -271,6 +277,7 @@ const start=async h=>{if(h?.tab){tab=h.tab;month=h.month||month;draft=h.draft||n
   },()=>{loaded=false;clearTimeout(timer);fail('Sem conexão')});
   const id=await user?.id();if(id){const s=await db.collection('data/users/'+id).get();old=s.docs.filter(x=>/^(m-|g-|cfg$)/.test(x.id)).map(x=>[x.id,JSON.parse(JSON.stringify(x.data()))]);note()}
  }catch{clearTimeout(timer);if(!loaded)fail('Sem conexão')}};
+window.ponte.exemplo=exemplo;window.ponte.zerar=async()=>{if(demo){demo=false;S=real}if(!can())return false;const ids=[...Object.keys(S.months),...Object.keys(S.goals),'cfg'];const ok=await Promise.all(ids.map(id=>put(id,null)));month=now();sel=cat=null;cmp=[null,null];evo='';pt=null;goTab('inicio');return ok.every(Boolean)};
 window.ponte?.hot?.snapshot?.(()=>({tab,month,demo,draft,gd,...(DEMO?{S}:{})}));
 if(window.ponte?.hot?.ready)window.ponte.hot.ready(start);else start(window.ponte?.hot?.data);
 }

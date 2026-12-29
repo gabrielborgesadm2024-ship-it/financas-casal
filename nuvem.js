@@ -15,10 +15,32 @@ const MSG = {
 const diz = e => erro(MSG[e.code] || 'Não deu certo. Tente de novo. (' + (e.code || 'erro') + ')');
 
 const c = window.FIREBASE || {};
-if (!c.apiKey || !c.projectId) {
-  $('login').hidden = false; $('lf').hidden = true; $('lt').textContent = 'Quase pronto';
-  $('lp').textContent = 'Falta ligar o app ao Firebase: preencha o arquivo config.js.'; status('Sem banco');
-} else liga().catch(() => { $('login').hidden = false; erro('Não consegui abrir. Confira a internet e recarregue.'); });
+/* botão de zerar, sempre com pergunta antes */
+const lembra = { le: k => { try { return localStorage.getItem(k); } catch { return null; } }, poe: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch { return false; } } };
+$('zerar').onclick = $('zerar2').onclick = () => $('pz').showModal();
+$('pzn').onclick = () => $('pz').close();
+$('pz').onclick = e => { if (e.target === $('pz')) $('pz').close(); };
+$('pzs').onclick = async () => {
+  $('pzs').disabled = true;
+  try { if (await window.ponte.zerar()) { lembra.poe('financas-ficticio', null); $('aviso').hidden = true; } } finally { $('pzs').disabled = false; $('pz').close(); }
+};
+
+if (!c.apiKey || !c.projectId) local();
+else liga().catch(() => { $('login').hidden = false; erro('Não consegui abrir. Confira a internet e recarregue.'); });
+
+/* sem Firebase: guarda só neste celular, começando com dados fictícios */
+function local() {
+  const K = 'financas-dados', docs = () => JSON.parse(lembra.le(K) || '{}'), ouve = [];
+  if (lembra.le(K) == null) {
+    const x = window.ponte.exemplo();
+    lembra.poe(K, JSON.stringify({ ...x.months, ...x.goals, cfg: { ...x.cfg, id: 'cfg' } })); lembra.poe('financas-ficticio', '1');
+  }
+  const mostra = () => { const d = docs(); ouve.forEach(f => f({ docs: Object.entries(d).map(([id, v]) => ({ id, data: () => v })), metadata: { fromCache: false, hasPendingWrites: true } })); status('Salvo neste celular'); };
+  const troca = async f => { const d = docs(); f(d); if (!lembra.poe(K, JSON.stringify(d))) throw { code: 'quota_exceeded' }; mostra(); };
+  $('aviso').hidden = !lembra.le('financas-ficticio'); $('conta').hidden = false; $('sair').hidden = true; $('conta').firstElementChild.textContent = 'Os dados estão só neste celular.';
+  addEventListener('storage', e => { if (e.key === K) mostra(); });
+  window.ponte.abre({ collection: () => ({ doc: id => ({ set: v => troca(d => { d[id] = v; }), delete: () => troca(d => { delete d[id]; }) }), onSnapshot: f => { ouve.push(f); mostra(); } }) });
+}
 
 async function liga() {
   const [A, U, F] = await Promise.all([import(V + 'firebase-app.js'), import(V + 'firebase-auth.js'), import(V + 'firebase-firestore.js')]);
